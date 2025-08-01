@@ -11,7 +11,7 @@ from typing import Dict, Any
 import asyncio
 from contextlib import asynccontextmanager
 
-from src.models.api_models import AnalysisRequest, AnalysisResponse, APIResponse, ProcessingMode
+from src.models.api_models import AnalysisRequest, AnalysisResponse, APIResponse, ProcessingMode, PerformanceMetrics
 from src.orchestration.strategies import StrategyFactory, create_strategy
 from src.utils.logging_utils import get_logger, log_performance
 from src.utils.time_utils import get_current_timestamp
@@ -83,7 +83,8 @@ async def get_processing_modes():
     return APIResponse(
         success=True,
         data=modes,
-        message="Available processing modes retrieved successfully"
+        message="Available processing modes retrieved successfully",
+        processing_time=0.0
     )
 
 
@@ -101,7 +102,8 @@ async def analyze_documents(request: AnalysisRequest):
     request_id = f"req_{hash(str(request.documents))}"
     
     with log_performance(
-        operation="analyze_documents",
+        operation_name="analyze_documents",
+        request_id=request_id,
         extra_data={
             'request_id': request_id,
             'document_count': len(request.documents),
@@ -110,11 +112,12 @@ async def analyze_documents(request: AnalysisRequest):
     ):
         try:
             # Validate request
-            validation_result = validate_analysis_request(request)
-            if validation_result:
+            try:
+                validate_analysis_request(request)
+            except Exception as validation_error:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Request validation failed: {validation_result}"
+                    detail=f"Request validation failed: {str(validation_error)}"
                 )
             
             logger.info(
@@ -144,6 +147,9 @@ async def analyze_documents(request: AnalysisRequest):
                 if dup_result.is_duplicate:
                     # Find the original segments to get content
                     # For now, create a simplified duplicate output
+                    # Ensure score is within valid range [0.0, 1.0]
+                    score = min(1.0, max(0.0, dup_result.similarity_score))
+                    
                     duplicate = {
                         "documentId1": dup_result.documentId1 or "unknown",
                         "page1": dup_result.page1,
@@ -151,20 +157,24 @@ async def analyze_documents(request: AnalysisRequest):
                         "documentId2": dup_result.documentId2 or "unknown", 
                         "page2": dup_result.page2,
                         "content2": dup_result.content2 or "content not available",
-                        "score": dup_result.similarity_score,
+                        "score": round(score, 6),  # Round to 6 decimal places to avoid precision issues
                         "reason": dup_result.reason or "Similarity analysis"
                     }
                     duplicates.append(duplicate)
             
             # Create analysis response
+            performance_metrics = PerformanceMetrics(
+                total_processing_time=result.processing_time,
+                final_duplicates=len(duplicates)
+            )
+            
             analysis_response = AnalysisResponse(
+                success=True,
+                message=f"Analysis completed successfully. Found {len(duplicates)} duplicate pairs.",
                 request_id=request_id,
-                processing_timestamp=result.processing_timestamp,
-                processing_time=result.processing_time,
-                total_documents=result.document_count,
-                total_duplicates=len(duplicates),
-                processing_mode=result.processing_mode,
-                duplicates=duplicates
+                data=duplicates,
+                performance=performance_metrics,
+                strategy_used=result.processing_mode.value
             )
             
             logger.info(
@@ -180,7 +190,8 @@ async def analyze_documents(request: AnalysisRequest):
             return APIResponse(
                 success=True,
                 data=analysis_response,
-                message=f"Analysis completed successfully. Found {len(duplicates)} duplicate pairs."
+                message=f"Analysis completed successfully. Found {len(duplicates)} duplicate pairs.",
+                processing_time=result.processing_time
             )
             
         except HTTPException:
@@ -239,7 +250,8 @@ async def http_exception_handler(request, exc):
             success=False,
             data=None,
             message=exc.detail,
-            error_code=exc.status_code
+            processing_time=0.0,
+            error_code=str(exc.status_code)
         ).dict()
     )
 
@@ -255,7 +267,8 @@ async def general_exception_handler(request, exc):
             success=False,
             data=None,
             message="Internal server error",
-            error_code=500
+            processing_time=0.0,
+            error_code="500"
         ).dict()
     )
 

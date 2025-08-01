@@ -4,9 +4,11 @@ API Data Models for Prism Document Deduplication Service
 These models define the structure of API requests and responses.
 """
 
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Generic, TypeVar, Annotated
 from pydantic import BaseModel, Field, validator
 from enum import Enum
+
+T = TypeVar('T')
 
 
 class ProcessingMode(str, Enum):
@@ -92,11 +94,11 @@ class AnalysisRequest(BaseModel):
         default=None, 
         description="Optional tuning parameters (defaults will be used if not provided)"
     )
-    documents: List[DocumentInput] = Field(
+    documents: Annotated[List[DocumentInput], Field(
         description="List of documents to analyze for duplicates",
-        min_items=2,
-        max_items=100
-    )
+        min_length=2,
+        max_length=100
+    )]
     
     @validator('documents')
     def documents_must_have_unique_ids(cls, v):
@@ -126,18 +128,18 @@ class PerformanceMetrics(BaseModel):
     """Performance metrics for the analysis."""
     
     total_processing_time: float = Field(description="Total processing time in seconds")
-    chunking_time: Optional[float] = Field(description="Time spent on chunking")
-    retrieval_time: Optional[float] = Field(description="Time spent on retrieval")
-    reranking_time: Optional[float] = Field(description="Time spent on reranking")
-    llm_time: Optional[float] = Field(description="Time spent on LLM verification")
-    verification_time: Optional[float] = Field(description="Time spent on provenance verification")
+    chunking_time: Optional[float] = Field(default=None, description="Time spent on chunking")
+    retrieval_time: Optional[float] = Field(default=None, description="Time spent on retrieval")
+    reranking_time: Optional[float] = Field(default=None, description="Time spent on reranking")
+    llm_time: Optional[float] = Field(default=None, description="Time spent on LLM verification")
+    verification_time: Optional[float] = Field(default=None, description="Time spent on provenance verification")
     
-    chunks_generated: Optional[int] = Field(description="Total number of chunks generated")
-    candidates_retrieved: Optional[int] = Field(description="Number of candidate pairs retrieved")
-    candidates_after_rerank: Optional[int] = Field(description="Number of candidates after reranking")
+    chunks_generated: Optional[int] = Field(default=None, description="Total number of chunks generated")
+    candidates_retrieved: Optional[int] = Field(default=None, description="Number of candidate pairs retrieved")
+    candidates_after_rerank: Optional[int] = Field(default=None, description="Number of candidates after reranking")
     final_duplicates: int = Field(description="Number of confirmed duplicates")
     
-    token_usage: Optional[Dict[str, int]] = Field(description="Token usage breakdown")
+    token_usage: Optional[Dict[str, int]] = Field(default=None, description="Token usage breakdown")
 
 
 class AnalysisResponse(BaseModel):
@@ -163,13 +165,13 @@ class AnalysisResponse(BaseModel):
     )
 
 
-class APIResponse(BaseModel):
+class APIResponse(BaseModel, Generic[T]):
     """Generic API response wrapper."""
     
     success: bool = Field(description="Whether the request was successful")
     message: str = Field(description="Response message")
     processing_time: float = Field(description="Total processing time in seconds")
-    data: Optional[Any] = Field(default=None, description="Response data")
+    data: Optional[T] = Field(default=None, description="Response data")
     error_code: Optional[str] = Field(default=None, description="Error code if applicable")
     
     

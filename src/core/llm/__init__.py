@@ -7,6 +7,7 @@ This module provides language model integration for advanced duplicate detection
 from abc import ABC, abstractmethod
 from typing import List, Dict, Any, Optional, Union
 from dataclasses import dataclass
+import hashlib
 from src.models.processing_models import CandidatePair, TextSegment, DuplicateResult
 from src.utils.text_utils import clean_text
 from src.utils.time_utils import Timer, get_current_timestamp
@@ -233,19 +234,26 @@ Provide a clear, concise explanation of why these were identified as duplicates 
                 )
                 
                 # Cache response
-                if self.enable_caching:
+                if self.enable_caching and isinstance(response, dict):
                     self.response_cache[cache_key] = response
                 
                 logger.info(
                     f"LLM similarity analysis completed",
                     extra={
                         'analysis_time': timer.elapsed_seconds,
-                        'similarity_score': response.get('similarity_score', 0.0),
-                        'is_duplicate': response.get('is_duplicate', False)
+                        'similarity_score': response.get('similarity_score', 0.0) if isinstance(response, dict) else 0.0,
+                        'is_duplicate': response.get('is_duplicate', False) if isinstance(response, dict) else False
                     }
                 )
                 
-                return response
+                return response if isinstance(response, dict) else {
+                    'similarity_score': 0.5,
+                    'is_duplicate': False,
+                    'confidence': 0.0,
+                    'reasoning': str(response),
+                    'key_similarities': [],
+                    'key_differences': []
+                }
                 
             except Exception as e:
                 logger.error(f"LLM similarity analysis failed: {e}")
@@ -420,6 +428,8 @@ class MockLLMService(ILLMService):
         
         if not words1 or not words2:
             similarity = 0.0
+            intersection = 0
+            union = len(words1) + len(words2)
         else:
             intersection = len(words1.intersection(words2))
             union = len(words1.union(words2))

@@ -4,9 +4,12 @@ Processing Data Models for Prism Document Deduplication Service
 These models define the internal data structures used during processing.
 """
 
-from typing import List, Optional, Dict, Any, Tuple
+from typing import List, Optional, Dict, Any, Tuple, TYPE_CHECKING
 from dataclasses import dataclass, field
 from enum import Enum
+
+if TYPE_CHECKING:
+    from src.models.api_models import ProcessingMode
 
 
 class ChunkingStrategy(Enum):
@@ -15,17 +18,11 @@ class ChunkingStrategy(Enum):
     FIXED_SIZE = "fixed_size"
 
 
-class RetrievalMethod(Enum):
-    """Method used for candidate retrieval."""
-    ANN = "ann"  # Approximate Nearest Neighbor
-    MATRIX = "matrix"  # Matrix-based similarity calculation
-    HYBRID = "hybrid"  # Combination of methods
-
-
 class RetrievalMethod(str, Enum):
     """Available retrieval methods."""
     ANN = "ann"  # Approximate Nearest Neighbor
     MATRIX = "matrix"  # Precision matrix calculation
+    HYBRID = "hybrid"  # Combination of methods
 
 
 class VerificationMethod(str, Enum):
@@ -106,7 +103,22 @@ class CandidatePair:
     
     def to_duplicate_result(self) -> 'DuplicateResult':
         """Convert to final duplicate result."""
+        from datetime import datetime
+        
         return DuplicateResult(
+            segment1_id=self.segment1.id,
+            segment2_id=self.segment2.id,
+            is_duplicate=True,  # Assume true if converting to result
+            confidence_score=self.llm_score or self.rerank_score or self.similarity_score,
+            similarity_score=self.similarity_score,
+            detection_timestamp=datetime.utcnow().isoformat(),
+            verification_method="hybrid_pipeline",
+            rerank_score=self.rerank_score,
+            evidence=[
+                f"Similarity: {self.similarity_score:.2f}",
+                f"Method: {self.retrieval_method.value}"
+            ] + ([f"Rerank: {self.rerank_score:.2f}"] if self.rerank_score else []),
+            # Legacy compatibility fields
             documentId1=self.segment1.documentId,
             page1=self.segment1.page,
             content1=self.segment1.content,
@@ -114,15 +126,7 @@ class CandidatePair:
             page2=self.segment2.page,
             content2=self.segment2.content,
             score=self.llm_score or self.rerank_score or self.similarity_score,
-            reason=self.llm_reason or "Content similarity detected",
-            evidence={
-                "similarity_score": self.similarity_score,
-                "rerank_score": self.rerank_score,
-                "llm_score": self.llm_score,
-                "retrieval_method": self.retrieval_method.value,
-                "segment1_id": self.segment1.id,
-                "segment2_id": self.segment2.id
-            }
+            reason=self.llm_reason or "Content similarity detected"
         )
 
 

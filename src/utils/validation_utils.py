@@ -4,10 +4,13 @@ Validation Utilities for Prism Document Deduplication Service
 This module contains validation functions for data integrity and consistency.
 """
 
-from typing import List, Any, Optional, Union, Dict
+from typing import List, Any, Optional, Union, Dict, TYPE_CHECKING
 import re
 from src.models.api_models import DocumentInput, TuningParameters
 from src.models.processing_models import TextSegment
+
+if TYPE_CHECKING:
+    from src.models.api_models import AnalysisRequest
 
 
 class ValidationError(Exception):
@@ -452,5 +455,53 @@ def validate_batch_size(batch_size: int, max_size: int = 100) -> bool:
             "batch_size",
             batch_size
         )
+    
+    return True
+
+
+def validate_analysis_request(request: 'AnalysisRequest') -> bool:
+    """
+    Validate AnalysisRequest instance.
+    
+    Args:
+        request: Analysis request to validate
+        
+    Returns:
+        True if valid
+        
+    Raises:
+        ValidationError: If validation fails
+        
+    Example:
+        >>> from src.models.api_models import AnalysisRequest, DocumentInput
+        >>> doc = DocumentInput(documentId="test", content="Hello world")
+        >>> request = AnalysisRequest(documents=[doc])
+        >>> validate_analysis_request(request)
+        True
+    """
+    # Import here to avoid circular imports
+    from src.models.api_models import AnalysisRequest
+    
+    if not isinstance(request, AnalysisRequest):
+        raise ValidationError("Request must be an AnalysisRequest instance", "request", type(request))
+    
+    # Validate documents list
+    if not request.documents:
+        raise ValidationError("Documents list cannot be empty", "documents", request.documents)
+    
+    # Validate each document
+    for i, document in enumerate(request.documents):
+        try:
+            validate_document_input(document)
+        except ValidationError as e:
+            raise ValidationError(f"Document {i} validation failed: {e}", f"documents[{i}]", document)
+    
+    # Validate processing mode if provided
+    if hasattr(request, 'processing_mode') and request.processing_mode:
+        validate_processing_mode(request.processing_mode.value if hasattr(request.processing_mode, 'value') else str(request.processing_mode))
+    
+    # Validate tuning parameters if provided
+    if hasattr(request, 'tuning_parameters') and request.tuning_parameters:
+        validate_tuning_parameters(request.tuning_parameters)
     
     return True

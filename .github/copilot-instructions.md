@@ -12,6 +12,7 @@
 - **Strict Logic Verification**: After generating code, thoroughly check for logical errors, edge cases, and consistency with existing patterns
 - **Ask for Requirements**: If you need additional information (API keys, credentials, configuration details, clarifications), explicitly ask the user
 - **Fact-Based Development**: Only implement features and patterns that exist in the codebase. Never hallucinate or assume functionality that isn't documented or present.
+- **VENV Activation**: Always run `conda activate prism` before executing any commands to ensure the correct environment is used.
 
 ## System Architecture Overview
 

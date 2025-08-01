@@ -193,11 +193,12 @@ class RequestContextLogger:
 
 @contextmanager
 def log_performance(
-    logger: logging.Logger,
     operation_name: str,
     request_id: Optional[str] = None,
+    logger: Optional[logging.Logger] = None,
     level: int = logging.INFO,
-    include_memory: bool = False
+    include_memory: bool = False,
+    extra_data: Optional[Dict[str, Any]] = None
 ):
     """
     Context manager for logging operation performance.
@@ -218,18 +219,27 @@ def log_performance(
     import time
     
     # Try to import psutil for memory monitoring, but make it optional
-    try:
-        import psutil
-        import os
-        memory_available = True
-    except ImportError:
-        memory_available = False
-        include_memory = False
+    psutil = None
+    os = None
+    memory_available = False
+    
+    if include_memory:
+        try:
+            import psutil  # type: ignore
+            import os
+            memory_available = True
+        except ImportError:
+            memory_available = False
+            include_memory = False
+    
+    # Use default logger if none provided
+    if logger is None:
+        logger = logging.getLogger(__name__)
     
     start_time = time.perf_counter()
     start_memory = None
     
-    if include_memory and memory_available:
+    if include_memory and memory_available and psutil and os:
         process = psutil.Process(os.getpid())
         start_memory = process.memory_info().rss / 1024 / 1024  # MB
     
@@ -250,7 +260,7 @@ def log_performance(
         if request_id:
             error_data['request_id'] = request_id
         
-        if include_memory and start_memory and memory_available:
+        if include_memory and start_memory and memory_available and psutil and os:
             process = psutil.Process(os.getpid())
             end_memory = process.memory_info().rss / 1024 / 1024
             error_data['memory_usage'] = {
@@ -275,7 +285,7 @@ def log_performance(
         if request_id:
             success_data['request_id'] = request_id
         
-        if include_memory and start_memory and memory_available:
+        if include_memory and start_memory and memory_available and psutil and os:
             process = psutil.Process(os.getpid())
             end_memory = process.memory_info().rss / 1024 / 1024
             success_data['memory_usage'] = {
@@ -429,7 +439,10 @@ def performance_decorator(
             if operation_name is None:
                 operation_name = func.__name__
             
-            with log_performance(logger, operation_name, level=level):
+            # Ensure operation_name is a string
+            final_operation_name = operation_name if isinstance(operation_name, str) else func.__name__
+            
+            with log_performance(final_operation_name, logger=logger, level=level):
                 return func(*args, **kwargs)
         
         return wrapper
