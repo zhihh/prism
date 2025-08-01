@@ -8,6 +8,11 @@
 2. **Generate**: Implement the solution following the technical patterns below
 3. **Verify**: Review the generated code/content against requirements and project conventions
 
+**Critical Guidelines:**
+- **Strict Logic Verification**: After generating code, thoroughly check for logical errors, edge cases, and consistency with existing patterns
+- **Ask for Requirements**: If you need additional information (API keys, credentials, configuration details, clarifications), explicitly ask the user
+- **Fact-Based Development**: Only implement features and patterns that exist in the codebase. Never hallucinate or assume functionality that isn't documented or present.
+
 ## System Architecture Overview
 
 Prism is a **hybrid-pipeline document deduplication service** built with FastAPI, implementing a **strategy-driven architecture** with multiple processing modes (default, fast, robust). The system uses a **progressive filtering approach**: chunking → vector retrieval → reranking → LLM verification → source validation.

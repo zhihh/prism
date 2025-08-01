@@ -1,0 +1,28 @@
+# 核心框架
+fastapi
+uvicorn
+pydantic
+python-dotenv
+
+# 基础工具
+numpy
+
+# 测试框架
+pytest
+pytest-asyncio
+httpx
+
+# 向量处理
+chromadb
+scikit-learn
+
+# LLM集成
+openai
+langchain
+langchain-openai
+langchain-community
+
+# 深度学习模型
+
+transformers
+torch
