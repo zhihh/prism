@@ -47,7 +47,7 @@ def test_analyze_documents_endpoint():
     test_request = {
         "processing_mode": "default",
         "config": {
-            "embedding_api_key": "test-key"
+            "openai_api_key": "test-key"
         },
         "documents": [
             {
@@ -70,16 +70,16 @@ def test_analyze_documents_endpoint():
     
     analysis_data = data["data"]
     assert "request_id" in analysis_data
-    assert "processing_time" in analysis_data
-    assert "total_documents" in analysis_data
-    assert "duplicates" in analysis_data
+    assert "performance" in analysis_data
+    assert "data" in analysis_data  # duplicate results
+    assert isinstance(analysis_data["data"], list)  # duplicates list
 
 
 def test_fast_analyze_endpoint():
     """Test fast analysis endpoint."""
     test_request = {
         "config": {
-            "embedding_api_key": "test-key"
+            "openai_api_key": "test-key"
         },
         "documents": [
             {

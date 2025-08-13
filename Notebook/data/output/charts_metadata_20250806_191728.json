@@ -1,0 +1,31 @@
+{
+  "generated_timestamp": "2025-08-06T19:17:28.690404",
+  "charts_generated": 5,
+  "chart_files": [
+    {
+      "filename": "performance_dashboard_20250806_191725.png",
+      "file_size": 505823,
+      "chart_type": "performance_dashboard_20250806_191725"
+    },
+    {
+      "filename": "response_time_hist.png",
+      "file_size": 69701,
+      "chart_type": "response_time_hist"
+    },
+    {
+      "filename": "mode_comparison.png",
+      "file_size": 45035,
+      "chart_type": "mode_comparison"
+    },
+    {
+      "filename": "success_rate.png",
+      "file_size": 59703,
+      "chart_type": "success_rate"
+    },
+    {
+      "filename": "performance_trend.png",
+      "file_size": 116111,
+      "chart_type": "performance_trend"
+    }
+  ]
+}

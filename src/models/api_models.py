@@ -5,10 +5,10 @@ These models define the structure of API requests and responses.
 """
 
 from typing import List, Optional, Dict, Any, Generic, TypeVar, Annotated
-from pydantic import BaseModel, Field, validator
+from pydantic import BaseModel, Field, field_validator
 from enum import Enum
 
-T = TypeVar('T')
+T = TypeVar('T')    # Generic type for APIResponse data, a type variable and a placeholder for any type
 
 
 class ProcessingMode(str, Enum):
@@ -21,15 +21,17 @@ class ProcessingMode(str, Enum):
 class ModelConfig(BaseModel):
     """Configuration for external model services."""
     
-    openai_api_key: str = Field(description="OpenAI API key for LLM services")
-    openai_model: str = Field(default="gpt-4", description="OpenAI model to use")
-    openai_base_url: Optional[str] = Field(default=None, description="Optional custom OpenAI base URL")
+    llm_model: str = Field(default="qwen-turbo", description="LLM model to use")
+    llm_api_key: str = Field(default="sk-67c7e3fa56004c989290b101c4a603fd", description="API key for LLM services")
+    llm_base_url: Optional[str] = Field(default=None, description="Optional custom OpenAI base URL")
     
-    embedding_model: str = Field(default="text-embedding-3-small", description="Embedding model to use")
+    embedding_model: str = Field(default="text-embedding-v4", description="Embedding model to use")
     embedding_api_key: Optional[str] = Field(default=None, description="Separate embedding API key if needed")
+    embedding_base_url: Optional[str] = Field(default=None, description="Optional custom embedding base URL")
     
-    reranker_model: str = Field(default="BAAI/bge-reranker-large", description="Reranker model to use")
+    reranker_model: str = Field(default="Qwen/Qwen3-Reranker-0.6B", description="Reranker model to use")
     reranker_api_key: Optional[str] = Field(default=None, description="Reranker API key if using API service")
+    reranker_base_url: Optional[str] = Field(default=None, description="Optional custom reranker base URL")
 
 
 class TuningParameters(BaseModel):
@@ -55,10 +57,11 @@ class TuningParameters(BaseModel):
     max_retries: int = Field(default=3, description="Max retries for external API calls", ge=1, le=10)
     llm_timeout: int = Field(default=60, description="LLM API timeout in seconds", ge=10, le=300)
     
-    @validator('chunk_overlap')
-    def overlap_must_be_less_than_chunk_size(cls, v, values):
+    @field_validator('chunk_overlap')
+    @classmethod
+    def overlap_must_be_less_than_chunk_size(cls, v, info):
         """Validate that chunk overlap is less than chunk size."""
-        if 'chunk_size' in values and v >= values['chunk_size']:
+        if info.data and 'chunk_size' in info.data and v >= info.data['chunk_size']:    # info means the context of the validation and info.data is the whole model data
             raise ValueError('chunk_overlap must be less than chunk_size')
         return v
 
@@ -70,14 +73,16 @@ class DocumentInput(BaseModel):
     page: Optional[int] = Field(default=None, description="Page number if applicable", ge=1)
     content: str = Field(description="Text content of the document", min_length=1)
     
-    @validator('documentId')
+    @field_validator('documentId')
+    @classmethod
     def document_id_must_not_be_empty(cls, v):
         """Validate document ID is not empty."""
         if not v or not v.strip():
             raise ValueError('documentId cannot be empty')
-        return v.strip()
+        return v.strip()    # the return value is assigned to the field
     
-    @validator('content')
+    @field_validator('content')
+    @classmethod
     def content_must_not_be_empty(cls, v):
         """Validate content is not empty."""
         if not v or not v.strip():
@@ -94,14 +99,15 @@ class AnalysisRequest(BaseModel):
         default=None, 
         description="Optional tuning parameters (defaults will be used if not provided)"
     )
-    documents: Annotated[List[DocumentInput], Field(
+    documents: List[DocumentInput] = Field(    
         description="List of documents to analyze for duplicates",
         min_length=2,
         max_length=100
-    )]
+    )
     
-    @validator('documents')
-    def documents_must_have_unique_ids(cls, v):
+    @field_validator('documents')   # specify that this method is a field validator for the 'documents' field
+    @classmethod    # declare as class method to access class-level data
+    def documents_must_have_unique_ids(cls, v):     # v is the value of the 'documents' field, `DocumentInput` instances here
         """Validate all document IDs are unique."""
         doc_ids = [doc.documentId for doc in v]
         if len(doc_ids) != len(set(doc_ids)):
@@ -150,7 +156,7 @@ class AnalysisResponse(BaseModel):
     request_id: Optional[str] = Field(description="Unique request identifier for tracking")
     
     data: List[DuplicateOutput] = Field(
-        default_factory=list,
+        default_factory=list,   # default_factory is used to create an empty list
         description="List of confirmed duplicate pairs"
     )
     
@@ -171,7 +177,7 @@ class APIResponse(BaseModel, Generic[T]):
     success: bool = Field(description="Whether the request was successful")
     message: str = Field(description="Response message")
     processing_time: float = Field(description="Total processing time in seconds")
-    data: Optional[T] = Field(default=None, description="Response data")
+    data: Optional[T] = Field(default=None, description="Response data")    # 
     error_code: Optional[str] = Field(default=None, description="Error code if applicable")
     
     

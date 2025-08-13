@@ -19,32 +19,32 @@
 
 ```mermaid
 graph TD
-    subgraph API层 (API Layer)
-        A[POST /api/v2/analyze (mode, config, documents)]
+    subgraph "API层 (API Layer)"
+        A["POST /api/v2/analyze (mode, config, documents)"]
     end
 
-    subgraph 编排与策略层 (Orchestration & Strategy Layer)
+    subgraph "编排与策略层 (Orchestration & Strategy Layer)"
         B[任务编排器]
         DEF[执行默认策略]
         FAST[执行快速策略]
         ROBUST[执行稳健策略]
-        B -- mode: default --> DEF
-        B -- mode: fast --> FAST
-        B -- mode: robust --> ROBUST
+        B --> DEF
+        B --> FAST
+        B --> ROBUST
     end
 
-    subgraph 核心处理管道 (Core Processing Pipeline)
-        C[0. 自适应分块]
-        D[1. 候选对生成]
-        subgraph D
+    subgraph "核心处理管道 (Core Processing Pipeline)"
+        C[0.自适应分块]
+        D[1.候选对生成]
+        subgraph "候选对生成模块"
             D1[1a. ANN召回]
             D2[1b. 精准矩阵召回]
         end
-        E[2. Reranker精排]
-        F[3. LLM验证与分析]
+        E[2.Reranker精排]
+        F[3.LLM验证与分析]
         G[Fallback: 直接LLM分析]
-        H[4. 溯源验证]
-        I[5. 结果格式化与输出]
+        H[4.溯源验证]
+        I[5.结果格式化与输出]
     end
 
     A --> B
@@ -94,14 +94,14 @@ graph TD
 ### 3.2. 阶段 1 & 2: 候选对生成与精排
 
 * **目的**: 从海量文本块中，高效地筛选出少量“高度疑似”重复的候选对，以供后续LLM进行昂贵的精确分析。
-* **1a. ANN召回 (Approximate Nearest Neighbor)**:
-  * **技术**: 使用向量数据库（如ChromaDB, FAISS）。
-  * **流程**: 将所有文本块向量化后存入数据库。对每个块，执行**Top-K**搜索，找出K个最相似的其他块。
-  * **优势**: 速度极快，可扩展性强，是处理大规模数据时的首选召回策略。
-* **1b. 精准矩阵召回 (Precision Matrix)**:
-  * **技术**: 内存中的矩阵运算（如NumPy）。
-  * **流程**: 计算任意两个文本块之间的余弦相似度，构建一个完整的相似度矩阵，并筛选出高于预设阈值的配对。
-  * **优势**: 能够进行“地毯式”搜索，保证100%的召回率（在阈值之上），但计算量巨大，仅作为回退或特定策略使用。
+  * **1a. ANN召回 (Approximate Nearest Neighbor)**:
+    * **技术**: 使用向量数据库（如ChromaDB, FAISS）。
+    * **流程**: 将所有文本块向量化后存入数据库。对每个块，执行**Top-K**搜索，找出K个最相似的其他块。
+    * **优势**: 速度极快，可扩展性强，是处理大规模数据时的首选召回策略。
+  * **1b. 精准矩阵召回 (Precision Matrix)**:
+    * **技术**: 内存中的矩阵运算（如NumPy）。
+    * **流程**: 计算任意两个文本块之间的余弦相似度，构建一个完整的相似度矩阵，并筛选出高于预设阈值的配对。
+    * **优势**: 能够进行“地毯式”搜索，保证100%的召回率（在阈值之上），但计算量巨大，仅作为回退或特定策略使用。
 * **2. Reranker精排 (Cross-Encoder Reranking)**:
   * **技术**: 使用Cross-Encoder模型（如`bge-reranker-large`）。
   * **流程**: 将召回阶段产生的所有候选对送入Reranker模型。该模型会同时分析一对文本，输出一个比向量相似度更精准的相关性分数。系统将过滤掉分数低于预设阈值的配对。

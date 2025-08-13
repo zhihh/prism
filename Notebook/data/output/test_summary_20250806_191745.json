@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-06T19:17:45.853695",
+    "test_session_id": "session_20250806_191745",
+    "prism_api_version": "v2",
+    "total_tests_conducted": 3,
+    "export_format_version": "1.0"
+  },
+  "test_summary": {
+    "overview": {
+      "total_tests": 3,
+      "successful_tests": 3,
+      "failed_tests": 0,
+      "overall_success_rate": 1.0,
+      "total_documents_processed": 18,
+      "total_duplicates_found": 52,
+      "average_documents_per_test": 6.0
+    },
+    "success_rate_summary": {
+      "overall_success_rate": 1.0,
+      "mode_success_rates": {
+        "fast": 1.0,
+        "default": 1.0,
+        "robust": 1.0
+      },
+      "document_count_success_rates": {
+        "6-10": 1.0
+      },
+      "reliability_score": 100
+    },
+    "performance_summary": {
+      "basic_statistics": {
+        "count": 3,
+        "min": 0.007938623428344727,
+        "max": 8.939263582229614,
+        "mean": 2.985294500986735,
+        "median": 0.008681297302246094,
+        "std": 4.210091923239386,
+        "percentiles": {
+          "25th": 0.00830996036529541,
+          "75th": 4.47397243976593,
+          "90th": 7.153147125244141,
+          "95th": 8.046205353736877,
+          "99th": 8.760651936531067
+        }
+      },
+      "mode_analysis": {
+        "fast": {
+          "count": 1,
+          "mean": 8.939263582229614,
+          "median": 8.939263582229614,
+          "std": 0.0,
+          "min": 8.939263582229614,
+          "max": 8.939263582229614
+        },
+        "default": {
+          "count": 1,
+          "mean": 0.007938623428344727,
+          "median": 0.007938623428344727,
+          "std": 0.0,
+          "min": 0.007938623428344727,
+          "max": 0.007938623428344727
+        },
+        "robust": {
+          "count": 1,
+          "mean": 0.008681297302246094,
+          "median": 0.008681297302246094,
+          "std": 0.0,
+          "min": 0.008681297302246094,
+          "max": 0.008681297302246094
+        }
+      },
+      "performance_categories": {
+        "very_fast (<1s)": 2,
+        "fast (1-5s)": 0,
+        "moderate (5-15s)": 1,
+        "slow (15-30s)": 0,
+        "very_slow (30s+)": 0
+      }
+    },
+    "error_summary": {
+      "total_failures": 0
+    },
+    "reliability_metrics": {
+      "system_reliability_score": 100,
+      "average_response_time": 2.985294500986735,
+      "throughput_docs_per_second": 2.0098519586649854
+    }
+  },
+  "key_metrics": {
+    "total_tests": 3,
+    "success_rate": 1.0,
+    "avg_response_time": 2.985294500986735,
+    "total_duplicates_found": 52
+  },
+  "recommendations": [
+    {
+      "category": "optimization",
+      "priority": "medium",
+      "issue": "模式选择优化",
+      "description": "default模式表现最佳，平均响应时间 0.01s",
+      "recommendations": [
+        "对于快速响应需求，推荐使用default模式",
+        "根据准确性需求选择appropriate模式",
+        "考虑在不同场景下使用不同模式"
+      ]
+    }
+  ]
+}

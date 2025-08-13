@@ -7,10 +7,13 @@ These models define the internal data structures used during processing.
 from typing import List, Optional, Dict, Any, Tuple, TYPE_CHECKING
 from dataclasses import dataclass, field
 from enum import Enum
+from datetime import datetime, timezone
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:   
     from src.models.api_models import ProcessingMode
 
+# TYPE_CHECKING is always `False` at runtime, and when a type checker (like mypy) analyzes the code, it treates TYPE_CHECKING as `True`.
+# Just for type checking, not for runtime use.
 
 class ChunkingStrategy(Enum):
     """Strategy used for chunking documents."""
@@ -45,11 +48,11 @@ class TextSegment:
     # Optional fields with defaults
     page: Optional[int] = None
     embedding: Optional[List[float]] = None
-    start_char: Optional[int] = None
+    start_char: Optional[int] = None    # start_char means the starting character index in the original document
     end_char: Optional[int] = None
     chunking_strategy: Optional[ChunkingStrategy] = None
     
-    def __post_init__(self):
+    def __post_init__(self):    # __post_init__ is called after the dataclass is initialized
         """Generate ID if not provided."""
         if not self.id:
             page_suffix = f"_page_{self.page}" if self.page else ""
@@ -58,8 +61,9 @@ class TextSegment:
     def calculate_hash(self) -> str:
         """Calculate content hash for caching and deduplication."""
         import hashlib
-        content_hash = hashlib.md5(self.content.encode('utf-8')).hexdigest()
-        return f"{self.documentId}_{content_hash[:8]}"
+        content_hash = hashlib.md5(self.content.encode('utf-8')).hexdigest()    # hexdigest is a substring of the hash
+        # Use first 8 characters for brevity
+        return f"{self.documentId}_{content_hash[:8]}"  # e.g. "doc123_1a2b3c4d"
 
 
 @dataclass
@@ -82,6 +86,7 @@ class CandidatePair:
     def calculate_similarity(self) -> float:
         """Calculate similarity between the two segments."""
         if self.segment1.embedding and self.segment2.embedding:
+            # 💡 to be optimized
             try:
                 import numpy as np
                 vec1 = np.array(self.segment1.embedding)
@@ -111,7 +116,7 @@ class CandidatePair:
             is_duplicate=True,  # Assume true if converting to result
             confidence_score=self.llm_score or self.rerank_score or self.similarity_score,
             similarity_score=self.similarity_score,
-            detection_timestamp=datetime.utcnow().isoformat(),
+            detection_timestamp=datetime.now(timezone.utc).isoformat(),
             verification_method="hybrid_pipeline",
             rerank_score=self.rerank_score,
             evidence=[
@@ -145,7 +150,7 @@ class DuplicateResult:
     
     # Optional fields
     rerank_score: Optional[float] = None
-    evidence: List[str] = field(default_factory=list)
+    evidence: List[str] = field(default_factory=list)   # evidence means the reasons for duplication
     
     # Legacy compatibility fields
     documentId1: Optional[str] = field(default=None)
@@ -166,8 +171,7 @@ class DuplicateResult:
             self.score = self.similarity_score
         if not self.reason and self.evidence:
             self.reason = "; ".join(self.evidence[:3])  # Take first 3 evidence items
-            from datetime import datetime
-            self.timestamp = datetime.utcnow().isoformat()
+            self.timestamp = datetime.now(timezone.utc).isoformat()
 
 
 @dataclass

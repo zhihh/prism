@@ -215,7 +215,7 @@ class VerificationService(IVerificationService):
         # Generate evidence
         evidence = self._generate_evidence(candidate, signals, is_duplicate)
         
-        # Create result
+        # Create result with complete information
         result = DuplicateResult(
             segment1_id=candidate.segment1.id,
             segment2_id=candidate.segment2.id,
@@ -225,7 +225,14 @@ class VerificationService(IVerificationService):
             rerank_score=candidate.rerank_score,
             evidence=evidence,
             detection_timestamp=get_current_timestamp(),
-            verification_method="multi_signal"
+            verification_method="multi_signal",
+            # Fill API response fields
+            documentId1=candidate.segment1.documentId,
+            content1=candidate.segment1.content,
+            page1=candidate.segment1.page,
+            documentId2=candidate.segment2.documentId,
+            content2=candidate.segment2.content,
+            page2=candidate.segment2.page
         )
         
         return result
@@ -458,7 +465,14 @@ class VerificationService(IVerificationService):
                     rerank_score=result.rerank_score,
                     evidence=result.evidence + ["Confidence adjusted due to statistical validation"],
                     detection_timestamp=result.detection_timestamp,
-                    verification_method=result.verification_method
+                    verification_method=result.verification_method,
+                    # Preserve API response fields
+                    documentId1=result.documentId1,
+                    content1=result.content1,
+                    page1=result.page1,
+                    documentId2=result.documentId2,
+                    content2=result.content2,
+                    page2=result.page2
                 )
                 validated_results.append(adjusted_result)
             else:
@@ -560,7 +574,14 @@ class VerificationService(IVerificationService):
                 rerank_score=result.rerank_score,
                 evidence=result.evidence,
                 detection_timestamp=result.detection_timestamp,
-                verification_method=result.verification_method
+                verification_method=result.verification_method,
+                # Preserve API response fields
+                documentId1=result.documentId1,
+                content1=result.content1,
+                page1=result.page1,
+                documentId2=result.documentId2,
+                content2=result.content2,
+                page2=result.page2
             )
             
             calibrated_results.append(calibrated_result)

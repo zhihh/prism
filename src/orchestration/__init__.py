@@ -429,7 +429,14 @@ class OrchestrationService(IOrchestrationService):
                 rerank_score=candidate.rerank_score,
                 evidence=[f"Similarity score: {score:.3f}", f"Threshold: {config.min_similarity_threshold}"],
                 detection_timestamp=get_current_timestamp(),
-                verification_method="simple_threshold"
+                verification_method="simple_threshold",
+                # Fill API response fields
+                documentId1=candidate.segment1.documentId,
+                content1=candidate.segment1.content,
+                page1=candidate.segment1.page,
+                documentId2=candidate.segment2.documentId,
+                content2=candidate.segment2.content,
+                page2=candidate.segment2.page
             )
             
             results.append(result)

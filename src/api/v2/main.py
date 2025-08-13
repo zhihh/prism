@@ -13,19 +13,21 @@ from contextlib import asynccontextmanager
 
 from src.models.api_models import AnalysisRequest, AnalysisResponse, APIResponse, ProcessingMode, PerformanceMetrics
 from src.orchestration.strategies import StrategyFactory, create_strategy
-from src.utils.logging_utils import get_logger, log_performance
+from src.utils.logging_utils import get_logger, log_performance, setup_logging
 from src.utils.time_utils import get_current_timestamp
 from src.utils.validation_utils import validate_analysis_request
 
-logger = get_logger(__name__)
+# Initialize logging
+setup_logging(level="INFO", format_type="text")
+logger = get_logger(__name__)   # __name__ will be 'src.api.v2.main'
 
 
-@asynccontextmanager
+@asynccontextmanager    # FastAPI lifespan manager
 async def lifespan(app: FastAPI):
     """Application lifespan manager."""
     # Startup
     logger.info("Starting Prism Document Deduplication Service")
-    yield
+    yield   # Application is running
     # Shutdown
     logger.info("Shutting down Prism Document Deduplication Service")
 
@@ -88,6 +90,7 @@ async def get_processing_modes():
     )
 
 
+# 💡Core API endpoint for document analysis
 @app.post("/api/v2/analyze", response_model=APIResponse[AnalysisResponse])
 async def analyze_documents(request: AnalysisRequest):
     """
@@ -127,13 +130,13 @@ async def analyze_documents(request: AnalysisRequest):
                     'document_count': len(request.documents),
                     'processing_mode': request.processing_mode.value
                 }
-            )
+            )   
             
             # Create strategy based on processing mode
             strategy = create_strategy(request.processing_mode)
             
             # Process documents
-            result = await strategy.process(request)
+            result = await strategy.process(request)    # await means this can be async
             
             if not result.success:
                 raise HTTPException(
@@ -221,6 +224,7 @@ async def analyze_documents_fast(request: AnalysisRequest):
         Analysis response
     """
     # Override processing mode to FAST
+    # It means that whatever processing mode is set in the request, it will be overridden to FAST
     request.processing_mode = ProcessingMode.FAST
     return await analyze_documents(request)
 

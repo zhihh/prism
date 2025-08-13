@@ -1,0 +1,281 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-06T19:17:45.853695",
+    "test_session_id": "session_20250806_191745",
+    "prism_api_version": "v2",
+    "total_tests_conducted": 3,
+    "export_format_version": "1.0"
+  },
+  "raw_test_results": [
+    {
+      "timestamp": "2025-08-06 19:16:50.634027",
+      "mode": "fast",
+      "input_documents": 6,
+      "request_size_bytes": 2015,
+      "success": true,
+      "total_response_time": 8.939263582229614,
+      "attempts_count": 1,
+      "error_details": [],
+      "status_code": 200,
+      "response_size_bytes": 16056,
+      "api_response_analysis": {
+        "api_success": true,
+        "api_message": "Analysis completed successfully. Found 50 duplicate pairs.",
+        "request_id": "req_6802097549769383627",
+        "strategy_used": "fast",
+        "fallbacks_triggered": [],
+        "error_code": null,
+        "has_performance_data": true
+      },
+      "performance_metrics": {
+        "total_processing_time": 8.931407453957945,
+        "chunking_time": null,
+        "retrieval_time": null,
+        "reranking_time": null,
+        "llm_time": null,
+        "verification_time": null,
+        "chunks_generated": null,
+        "candidates_retrieved": null,
+        "candidates_after_rerank": null,
+        "final_duplicates": 50,
+        "token_usage": null,
+        "stage_percentages": {
+          "chunking": 0,
+          "retrieval": 0,
+          "reranking": 0,
+          "llm": 0,
+          "verification": 0
+        }
+      },
+      "duplicate_analysis": {
+        "total_duplicates": 50,
+        "score_statistics": {
+          "min": 1.0,
+          "max": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "std": 0.0
+        },
+        "score_distribution": {
+          "exact (0.95-1.0)": 50,
+          "high (0.8-0.95)": 0,
+          "medium (0.6-0.8)": 0,
+          "low (0.4-0.6)": 0,
+          "minimal (0-0.4)": 0
+        },
+        "document_pairs": [
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_1",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          },
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Similarity score: 1.000; Threshold: 0.8"
+          }
+        ]
+      },
+      "_source_file": "sample_test_data.json",
+      "_test_dataset_id": 1
+    },
+    {
+      "timestamp": "2025-08-06 19:17:00.574136",
+      "mode": "default",
+      "input_documents": 6,
+      "request_size_bytes": 2018,
+      "success": true,
+      "total_response_time": 0.007938623428344727,
+      "attempts_count": 1,
+      "error_details": [],
+      "status_code": 200,
+      "response_size_bytes": 1140,
+      "api_response_analysis": {
+        "api_success": true,
+        "api_message": "Analysis completed successfully. Found 1 duplicate pairs.",
+        "request_id": "req_6802097549769383627",
+        "strategy_used": "default",
+        "fallbacks_triggered": [],
+        "error_code": null,
+        "has_performance_data": true
+      },
+      "performance_metrics": {
+        "total_processing_time": 0.005283982027322054,
+        "chunking_time": null,
+        "retrieval_time": null,
+        "reranking_time": null,
+        "llm_time": null,
+        "verification_time": null,
+        "chunks_generated": null,
+        "candidates_retrieved": null,
+        "candidates_after_rerank": null,
+        "final_duplicates": 1,
+        "token_usage": null,
+        "stage_percentages": {
+          "chunking": 0,
+          "retrieval": 0,
+          "reranking": 0,
+          "llm": 0,
+          "verification": 0
+        }
+      },
+      "duplicate_analysis": {
+        "total_duplicates": 1,
+        "score_statistics": {
+          "min": 1.0,
+          "max": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "std": 0.0
+        },
+        "score_distribution": {
+          "exact (0.95-1.0)": 1,
+          "high (0.8-0.95)": 0,
+          "medium (0.6-0.8)": 0,
+          "low (0.4-0.6)": 0,
+          "minimal (0-0.4)": 0
+        },
+        "document_pairs": [
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Initial similarity score: 1.000; Rerank score: 0.960; Both segments from same page"
+          }
+        ]
+      },
+      "_source_file": "sample_test_data.json",
+      "_test_dataset_id": 1
+    },
+    {
+      "timestamp": "2025-08-06 19:17:01.582504",
+      "mode": "robust",
+      "input_documents": 6,
+      "request_size_bytes": 2017,
+      "success": true,
+      "total_response_time": 0.008681297302246094,
+      "attempts_count": 1,
+      "error_details": [],
+      "status_code": 200,
+      "response_size_bytes": 1187,
+      "api_response_analysis": {
+        "api_success": true,
+        "api_message": "Analysis completed successfully. Found 1 duplicate pairs.",
+        "request_id": "req_6802097549769383627",
+        "strategy_used": "robust",
+        "fallbacks_triggered": [],
+        "error_code": null,
+        "has_performance_data": true
+      },
+      "performance_metrics": {
+        "total_processing_time": 0.0060026333667337894,
+        "chunking_time": null,
+        "retrieval_time": null,
+        "reranking_time": null,
+        "llm_time": null,
+        "verification_time": null,
+        "chunks_generated": null,
+        "candidates_retrieved": null,
+        "candidates_after_rerank": null,
+        "final_duplicates": 1,
+        "token_usage": null,
+        "stage_percentages": {
+          "chunking": 0,
+          "retrieval": 0,
+          "reranking": 0,
+          "llm": 0,
+          "verification": 0
+        }
+      },
+      "duplicate_analysis": {
+        "total_duplicates": 1,
+        "score_statistics": {
+          "min": 1.0,
+          "max": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "std": 0.0
+        },
+        "score_distribution": {
+          "exact (0.95-1.0)": 1,
+          "high (0.8-0.95)": 0,
+          "medium (0.6-0.8)": 0,
+          "low (0.4-0.6)": 0,
+          "minimal (0-0.4)": 0
+        },
+        "document_pairs": [
+          {
+            "doc1": "exact_1",
+            "doc2": "exact_2",
+            "score": 1.0,
+            "reason": "Initial similarity score: 1.000; Rerank score: 0.960; LLM analysis: Based on semantic content analys..."
+          }
+        ]
+      },
+      "_source_file": "sample_test_data.json",
+      "_test_dataset_id": 1
+    }
+  ],
+  "test_configuration": {
+    "api_base_url": "http://localhost:8000",
+    "test_modes": [
+      "fast",
+      "default",
+      "robust"
+    ],
+    "retry_settings": {
+      "max_retries": 3,
+      "timeout": 60
+    }
+  }
+}

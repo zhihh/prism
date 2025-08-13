@@ -21,7 +21,7 @@ def get_current_timestamp() -> str:
         >>> get_current_timestamp()
         "2025-07-31T10:30:00.123456Z"
     """
-    return datetime.utcnow().isoformat() + "Z"
+    return datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
 
 
 def format_timestamp(timestamp: datetime, format_str: str = "%Y-%m-%d %H:%M:%S") -> str:
@@ -236,7 +236,7 @@ def get_timestamp_for_filename() -> str:
         >>> get_timestamp_for_filename()
         "20250731_103000"
     """
-    return datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+    return datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
 
 def time_since_epoch() -> float:
